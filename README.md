@@ -49,6 +49,8 @@ powershell -File build.ps1
 
 Скрипт устанавливает необходимые зависимости и собирает `dist/TableForge.exe` через PyInstaller. Демо-данные и иконки включены в EXE. Для запуска собранного приложения Python не требуется.
 
+В GitHub Actions workflow **Windows Build** можно запустить вручную и скачать EXE из Artifacts. При отправке тега `vX.Y.Z` сборка проходит тесты и публикует GitHub Release с EXE и контрольной суммой SHA-256. Перед созданием тега обновите номера версии в `version_info.txt` до соответствующего значения.
+
 ## Тесты
 
 ```powershell

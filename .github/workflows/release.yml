@@ -1,0 +1,94 @@
+name: Windows Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/release.yml
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-build.txt
+      - name: Build Windows executable
+        shell: pwsh
+        run: .\build.ps1
+      - name: Run tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+      - name: Verify executable and checksum
+        shell: pwsh
+        run: |
+          $exe = Get-Item -LiteralPath 'dist/TableForge.exe' -ErrorAction Stop
+          $version = $exe.VersionInfo.FileVersion
+          if (-not $version) { throw 'Missing executable version' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+              if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+$' -or "v$version" -ne $env:GITHUB_REF_NAME) {
+                  throw "Tag $env:GITHUB_REF_NAME does not match executable version $version"
+              }
+          }
+          $hash = (Get-FileHash -LiteralPath $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $PWD 'dist/TableForge.exe.sha256'), "$hash  TableForge.exe`n", [Text.Encoding]::ASCII)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TableForge-Windows-x64
+          path: |
+            dist/TableForge.exe
+            dist/TableForge.exe.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: TableForge-Windows-x64
+          path: release
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          cd release
+          sha256sum --check TableForge.exe.sha256
+          if assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); then
+            if grep -Fxq 'TableForge.exe' <<< "$assets" && grep -Fxq 'TableForge.exe.sha256' <<< "$assets"; then
+              echo 'Both release assets already exist.'
+            elif grep -Fxq 'TableForge.exe' <<< "$assets" || grep -Fxq 'TableForge.exe.sha256' <<< "$assets"; then
+              echo 'Release contains only one of the expected assets; inspect it before publishing.' >&2
+              exit 1
+            else
+              gh release upload "$tag" TableForge.exe TableForge.exe.sha256 --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            gh release create "$tag" TableForge.exe TableForge.exe.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag --title "TableForge $tag" --generate-notes
+          fi
