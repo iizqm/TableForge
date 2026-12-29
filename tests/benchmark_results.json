@@ -1,0 +1,92 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "pandas": "3.1.2",
+  "peak_working_set_mib": 351.2,
+  "input_rows": [
+    100000,
+    100000
+  ],
+  "columns": 8,
+  "merged_rows": 200000,
+  "unique_rows": 101000,
+  "filtered_rows": 20200,
+  "comparison_counts": {
+    "Добавлено": 1000,
+    "Удалено": 1000,
+    "Изменено": 5000,
+    "Совпадает": 94000
+  },
+  "measurements": [
+    {
+      "operation": "Import CSV (100,000)",
+      "seconds": 0.448,
+      "max_ui_gap_ms": 193
+    },
+    {
+      "operation": "Import XLSX (100,000)",
+      "seconds": 34.352,
+      "max_ui_gap_ms": 267
+    },
+    {
+      "operation": "Merge (200,000)",
+      "seconds": 0.216,
+      "max_ui_gap_ms": 165
+    },
+    {
+      "operation": "Deduplicate by ID (200,000)",
+      "seconds": 0.384,
+      "max_ui_gap_ms": 199
+    },
+    {
+      "operation": "Export CSV (101,000)",
+      "seconds": 0.659,
+      "max_ui_gap_ms": 363
+    },
+    {
+      "operation": "Export XLSX (101,000)",
+      "seconds": 27.922,
+      "max_ui_gap_ms": 3206
+    },
+    {
+      "operation": "Filter (101,000)",
+      "seconds": 0.25,
+      "max_ui_gap_ms": 144
+    },
+    {
+      "operation": "Sort (20,200)",
+      "seconds": 0.16,
+      "max_ui_gap_ms": 57
+    },
+    {
+      "operation": "Undo sorting",
+      "seconds": 0.076,
+      "max_ui_gap_ms": 76
+    },
+    {
+      "operation": "Undo filtering",
+      "seconds": 0.093,
+      "max_ui_gap_ms": 93
+    },
+    {
+      "operation": "Undo deduplication",
+      "seconds": 0.098,
+      "max_ui_gap_ms": 98
+    },
+    {
+      "operation": "Preview final row (200,000)",
+      "seconds": 0.034,
+      "max_ui_gap_ms": 34
+    },
+    {
+      "operation": "Compare (100,000 + 100,000)",
+      "seconds": 4.498,
+      "max_ui_gap_ms": 588
+    },
+    {
+      "operation": "Export report",
+      "seconds": 0.107,
+      "max_ui_gap_ms": 52
+    }
+  ]
+}
