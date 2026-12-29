@@ -349,8 +349,9 @@ class DesktopTests(unittest.TestCase):
             time.sleep(0.01)
         self.assertFalse(restored.sources)
         self.assertEqual(restored.preferred_export_format(), 'csv')
-        self.assertEqual(restored.preferred_directory('files/open_dir'), DEMO)
-        self.assertEqual(restored.preferred_directory('files/export_dir'), destination.parent)
+        # Windows can address the same directory through an 8.3 alias.
+        self.assertTrue(restored.preferred_directory('files/open_dir').samefile(DEMO))
+        self.assertTrue(restored.preferred_directory('files/export_dir').samefile(destination.parent))
         self.assertEqual(restored.size(), window.size())
         self.assertLessEqual(abs(restored.sources_splitter.sizes()[0] - desired_width), 5)
 
