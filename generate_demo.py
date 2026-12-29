@@ -3,8 +3,11 @@
 from pathlib import Path
 from random import Random
 from datetime import date
+import argparse
 
 import pandas as pd
+
+DEMO_FILES = ('Заказы_май.xlsx', 'Заказы_июнь.csv', 'Заказы_май_сверка.xlsx')
 
 
 def generate(directory: Path):
@@ -46,4 +49,9 @@ def generate(directory: Path):
 
 
 if __name__ == '__main__':
-    generate(Path(__file__).parent / 'demo_data')
+    parser = argparse.ArgumentParser(description='Generate synthetic order registers')
+    parser.add_argument('--ensure', action='store_true', help='Generate only if a demo file is missing')
+    args = parser.parse_args()
+    directory = Path(__file__).parent / 'demo_data'
+    if not args.ensure or any(not (directory / name).is_file() for name in DEMO_FILES):
+        generate(directory)
