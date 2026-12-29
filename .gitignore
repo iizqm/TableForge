@@ -1,0 +1,29 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Local files
+.idea/
+.vscode/
+.env
+.env.*
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*.xlsx
+~$*.xlsm
+
+# Freelance listing copy
+portfolio/Kwork.md
